@@ -1,0 +1,21 @@
+name: interruption-simulate
+title: Streaming VAD endpointing and blackout barge-in simulation on CPU
+description: >
+  Synthesizes a 4 s voiced speech waveform with a 360 ms mid-sentence blackout and a 2 s
+  silent noise window, then runs the pluggable streaming VADAdapter and EndpointingPolicy
+  from scratch to verify clean endpointing, premature end-of-turn under blackout, and
+  zero false barge-in on silence.
+kind: interruption
+tags: [quickstart, interruption]
+requires: []
+seed: 0
+config:
+  vad_adapter: energy
+  silence_ms: 300
+  blackout_ms: 360
+resources: {seconds: 10, memory_mb: 256}
+expected:
+  "vad": "energy_vad"
+  "clean_premature_eot": false
+  "degraded_premature_eot": true
+  "silent_false_bargein": false

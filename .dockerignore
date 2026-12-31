@@ -1,0 +1,12 @@
+.git
+.venv
+.venv-*
+__pycache__
+*.pyc
+.pytest_cache
+data/
+third_party/
+site/
+harness/voicebench/target/
+.blind_terms
+out/

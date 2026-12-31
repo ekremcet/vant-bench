@@ -1,0 +1,56 @@
+name: codec-opus-loss
+title: Offline libopus 1.6.1 sweep with PLC, LBRR, and DRED under random and burst loss
+description: >
+  Encodes a synthetic speech-band clip with three Opus modes, drops packets with the seeded channel
+  model, and decodes with libopus 1.6.1. The key values are the wire rate and the share of lost
+  packets that the decoder repaired or concealed. It needs the libopus build with DRED and Deep PLC.
+kind: codec
+tags: [codec]
+requires: [libopus]
+seed: 0
+config:
+  modes: [opus_plc, opus_lbrr, opus_dred]
+  regimes: [clean, rand_10, burst_10_240ms]
+  duration: 6.0
+  perceptual: false
+resources: {seconds: 60, memory_mb: 600}
+# The wire rate and the LBRR repair share depend on the floating-point code of the CPU, so they have a tolerance.
+# The share of lost packets comes from the seed alone and is exact.
+expected:
+  "opus_version": "libopus 1.6.1"
+  "opus_plc.clean.transport_kbps": {value: 37.16, tol: 0.5}
+  "opus_plc.clean.lost_frac": 0.0
+  "opus_plc.clean.repaired_frac": 0.0
+  "opus_plc.clean.concealed_frac": 0.0
+  "opus_plc.rand_10.transport_kbps": {value: 37.16, tol: 0.5}
+  "opus_plc.rand_10.lost_frac": 0.1096
+  "opus_plc.rand_10.repaired_frac": 0.0
+  "opus_plc.rand_10.concealed_frac": 0.1096
+  "opus_plc.burst_10_240ms.transport_kbps": {value: 37.16, tol: 0.5}
+  "opus_plc.burst_10_240ms.lost_frac": 0.0631
+  "opus_plc.burst_10_240ms.repaired_frac": 0.0
+  "opus_plc.burst_10_240ms.concealed_frac": 0.0631
+  "opus_lbrr.clean.transport_kbps": {value: 37.42, tol: 0.5}
+  "opus_lbrr.clean.lost_frac": 0.0
+  "opus_lbrr.clean.repaired_frac": 0.0
+  "opus_lbrr.clean.concealed_frac": 0.0
+  "opus_lbrr.rand_10.transport_kbps": {value: 37.42, tol: 0.5}
+  "opus_lbrr.rand_10.lost_frac": 0.1096
+  "opus_lbrr.rand_10.repaired_frac": {value: 0.0831, tol: 0.01}
+  "opus_lbrr.rand_10.concealed_frac": {value: 0.0266, tol: 0.01}
+  "opus_lbrr.burst_10_240ms.transport_kbps": {value: 37.42, tol: 0.5}
+  "opus_lbrr.burst_10_240ms.lost_frac": 0.0631
+  "opus_lbrr.burst_10_240ms.repaired_frac": {value: 0.01, tol: 0.01}
+  "opus_lbrr.burst_10_240ms.concealed_frac": {value: 0.0532, tol: 0.01}
+  "opus_dred.clean.transport_kbps": {value: 56.9, tol: 0.5}
+  "opus_dred.clean.lost_frac": 0.0
+  "opus_dred.clean.repaired_frac": 0.0
+  "opus_dred.clean.concealed_frac": 0.0
+  "opus_dred.rand_10.transport_kbps": {value: 56.9, tol: 0.5}
+  "opus_dred.rand_10.lost_frac": 0.1096
+  "opus_dred.rand_10.repaired_frac": 0.1096
+  "opus_dred.rand_10.concealed_frac": 0.0
+  "opus_dred.burst_10_240ms.transport_kbps": {value: 56.9, tol: 0.5}
+  "opus_dred.burst_10_240ms.lost_frac": 0.0631
+  "opus_dred.burst_10_240ms.repaired_frac": 0.0631
+  "opus_dred.burst_10_240ms.concealed_frac": 0.0

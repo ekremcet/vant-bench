@@ -1,0 +1,35 @@
+site_name: VANT-Bench
+site_description: Voice Agent Network Transport Benchmark — open-source toolkit for running and scoring voice-AI transports (WebRTC, WebSocket, and Media over QUIC) from scratch
+docs_dir: docs
+site_dir: site
+strict: true
+use_directory_urls: true
+theme:
+  name: mkdocs
+  highlightjs: true
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn
+nav:
+  - Overview: index.md
+  - Quickstart: quickstart.md
+  - Runbook for agents: agents.md
+  - Scenarios: scenarios.md
+  - Architecture: architecture.md
+  - Protocol & scoring spec: protocol-and-scoring-spec.md
+  - Bring your own agent: bring-your-own-agent.md
+  - Adding an agent: adding-an-agent.md
+  - Adding a transport: adding-a-transport.md
+  - Drop-in netem testbed: testbed.md
+  - Submitting a community entry: submitting.md

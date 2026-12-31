@@ -1,0 +1,52 @@
+name: steering-composite
+title: Closed-loop steering against a queue-blind ladder and two static arms on the
+  trajectory composite_120s
+description: 'Simulates the 120 s dynamic trajectory composite_120s second by second
+  across 16 seeded sessions from scratch. Each policy observes noisy receiver telemetry
+  and picks a codec and transport mode; the simulator computes regime accuracy, convergence
+  latency, wire rate, unrecovered loss, and 240 ms budget compliance. `list-profiles --category dynamic`
+  shows the regimes of the trajectory. With --policy the same trajectory scores your own SteeringPolicy.
+  '
+kind: steering
+tags:
+- quickstart
+- steering
+seed: 0
+config:
+  trajectory: composite_120s
+  policies:
+  - steering_casc_multicodec
+  - gcc_adaptive_opus
+  - static_webrtc_opus_20ms
+  - static_webrtc_opus_16k_60ms
+  sessions: 16
+resources:
+  seconds: 15
+  memory_mb: 400
+expected:
+  "sessions": 16
+  "duration_s": 120
+  "steering_casc_multicodec.regime_acc": 0.975
+  "steering_casc_multicodec.conv_latency_s": 0.75
+  "steering_casc_multicodec.switches_per_session": 14.0
+  "steering_casc_multicodec.wire_kbps": 31.38
+  "steering_casc_multicodec.unrecovered_loss": 0.0111
+  "steering_casc_multicodec.in_240ms_budget": 0.975
+  "gcc_adaptive_opus.regime_acc": 0.488
+  "gcc_adaptive_opus.conv_latency_s": 13.75
+  "gcc_adaptive_opus.switches_per_session": 16.88
+  "gcc_adaptive_opus.wire_kbps": 29.35
+  "gcc_adaptive_opus.unrecovered_loss": 0.2525
+  "gcc_adaptive_opus.in_240ms_budget": 0.5234
+  "static_webrtc_opus_20ms.regime_acc": 0.3333
+  "static_webrtc_opus_20ms.conv_latency_s": 20.0
+  "static_webrtc_opus_20ms.switches_per_session": 0.0
+  "static_webrtc_opus_20ms.wire_kbps": 43.6
+  "static_webrtc_opus_20ms.unrecovered_loss": 0.1525
+  "static_webrtc_opus_20ms.in_240ms_budget": 0.3333
+  "static_webrtc_opus_16k_60ms.regime_acc": 0.3333
+  "static_webrtc_opus_16k_60ms.conv_latency_s": 20.0
+  "static_webrtc_opus_16k_60ms.switches_per_session": 0.0
+  "static_webrtc_opus_16k_60ms.wire_kbps": 21.6
+  "static_webrtc_opus_16k_60ms.unrecovered_loss": 0.2404
+  "static_webrtc_opus_16k_60ms.in_240ms_budget": 0.5833

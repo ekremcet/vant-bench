@@ -1,0 +1,49 @@
+name: multi-turn-synthetic
+title: Pilot of a dialogue of four user turns under loss bursts, with mock recognizer and mock tool-call model
+description: >
+  A dialogue of four user turns, written for this benchmark. A turn does not repeat the values of the turns
+  before it, so the agent must keep them. 40 sessions run for each loss level with seeded loss bursts of 240 ms.
+  `turnK_exact` is the share of the sessions with an exact call in turn K. `carried_errors` counts the wrong
+  calls of a turn whose own words arrived: the error comes from a turn before it. A mock adapter is not a
+  model. The scores show how a loss moves through the turns of a session. They are not results of the paper.
+  This is a pilot at the level of the scoring code. It has no live network run and no real model.
+kind: multiturn
+tags: [pilot, multi-turn]
+seed: 0
+config:
+  script: examples/multiturn/table_booking.json
+  loss: [0, 0.1, 0.3]
+  burst_ms: 240
+  sessions: 40
+resources: {seconds: 10, memory_mb: 300}
+expected:
+  "loss_0pct.sessions": 40
+  "loss_0pct.lost_frames": 0.0
+  "loss_0pct.turn1_exact": 1.0
+  "loss_0pct.turn2_exact": 1.0
+  "loss_0pct.turn3_exact": 1.0
+  "loss_0pct.turn4_exact": 1.0
+  "loss_0pct.session_exact": 1.0
+  "loss_0pct.own_errors": 0
+  "loss_0pct.carried_errors": 0
+  "loss_0pct.tool_names": 160
+  "loss_10pct.sessions": 40
+  "loss_10pct.lost_frames": 0.089
+  "loss_10pct.turn1_exact": 0.675
+  "loss_10pct.turn2_exact": 0.625
+  "loss_10pct.turn3_exact": 0.625
+  "loss_10pct.turn4_exact": 0.525
+  "loss_10pct.session_exact": 0.375
+  "loss_10pct.own_errors": 33
+  "loss_10pct.carried_errors": 29
+  "loss_10pct.tool_names": 160
+  "loss_30pct.sessions": 40
+  "loss_30pct.lost_frames": 0.3002
+  "loss_30pct.turn1_exact": 0.125
+  "loss_30pct.turn2_exact": 0.225
+  "loss_30pct.turn3_exact": 0.125
+  "loss_30pct.turn4_exact": 0.05
+  "loss_30pct.session_exact": 0.025
+  "loss_30pct.own_errors": 103
+  "loss_30pct.carried_errors": 36
+  "loss_30pct.tool_names": 160

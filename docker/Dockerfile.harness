@@ -1,0 +1,108 @@
+# Turnkey Linux live transport harness container for vant-bench.
+# Builds libopus 1.6.1 (DRED + Deep PLC), Rust harness/voicebench, and pinned moqtail relay,
+# alongside iproute2/tc/nftables for live Linux network-namespace transport runs.
+#
+# Build:
+#   docker build -f docker/Dockerfile.harness -t vant-bench:harness .
+# Run (requires --privileged for Linux netns + tc qdiscs):
+#   docker run --rm --privileged vant-bench:harness voicebench version
+#   docker run --rm --privileged vant-bench:harness python3 -m harness.run.net up --lanes 0
+
+FROM ubuntu:24.04 AS builder
+
+ARG OPUS_VERSION=1.6.1
+ARG OPUS_SHA256=6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
+ARG MOQTAIL_REV=926171a2356299d0455cae34001b0703910a1742
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    CARGO_HOME=/usr/local/cargo \
+    RUSTUP_HOME=/usr/local/rustup \
+    PATH="/usr/local/cargo/bin:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    clang \
+    cmake \
+    curl \
+    git \
+    libssl-dev \
+    pkg-config \
+    && rm -rf /var/lib/apt/lists/*
+
+# 1. Build libopus 1.6.1 with DRED and Deep PLC
+WORKDIR /tmp/opus-src
+RUN curl -sSL -o "opus-${OPUS_VERSION}.tar.gz" "https://downloads.xiph.org/releases/opus/opus-${OPUS_VERSION}.tar.gz" \
+    && echo "${OPUS_SHA256}  opus-${OPUS_VERSION}.tar.gz" | sha256sum -c - \
+    && tar xzf "opus-${OPUS_VERSION}.tar.gz" --strip-components=1 \
+    && cmake -S . -B build \
+        -DOPUS_DRED=ON \
+        -DOPUS_DEEP_PLC=ON \
+        -DBUILD_SHARED_LIBS=ON \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/opt/opus \
+    && cmake --build build -j "$(nproc)" \
+    && cmake --install build
+
+# 2. Install Rust toolchain
+RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+
+# 3. Build pinned moqtail relay (MOQT draft-22 on quinn)
+WORKDIR /tmp/moqtail
+RUN git init \
+    && git remote add origin https://github.com/moqtail/moqtail.git \
+    && git fetch --depth 1 origin "${MOQTAIL_REV}" \
+    && git checkout --detach FETCH_HEAD \
+    && cargo build --release --workspace \
+    && mkdir -p /opt/moq \
+    && find target/release -maxdepth 1 -type f -executable -name '*relay*' -exec cp {} /opt/moq/ \;
+
+# 4. Build harness/voicebench Rust endpoints
+WORKDIR /tmp/voicebench
+COPY harness/voicebench/Cargo.toml harness/voicebench/Cargo.lock ./
+COPY harness/voicebench/src ./src
+RUN cargo build --release --locked \
+    && mkdir -p /opt/voicebench \
+    && cp target/release/voicebench /opt/voicebench/voicebench
+
+
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    STAGE0_OPUS_LIB=/opt/opus/lib/libopus.so \
+    LD_LIBRARY_PATH=/opt/opus/lib \
+    VOICEBENCH=/opt/voicebench/voicebench \
+    PATH="/opt/venv/bin:/opt/voicebench:/opt/moq:${PATH}"
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    ethtool \
+    git \
+    iproute2 \
+    iptables \
+    iputils-ping \
+    libsndfile1 \
+    nftables \
+    procps \
+    python3 \
+    python3-dev \
+    python3-pip \
+    python3-venv \
+    sysstat \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /opt/opus /opt/opus
+COPY --from=builder /opt/voicebench /opt/voicebench
+COPY --from=builder /opt/moq /opt/moq
+RUN ldconfig /opt/opus/lib
+
+WORKDIR /workspace
+COPY . .
+
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir --upgrade pip setuptools wheel \
+    && /opt/venv/bin/pip install --no-cache-dir -e ".[perceptual,dev]"
+
+CMD ["voicebench", "version"]

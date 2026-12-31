@@ -1,0 +1,53 @@
+name: cascaded-random-synthetic
+title: Cascaded agent under single-frame loss, 16 user turns, mock recognizer and
+  mock tool-call model
+description: 'The same pipeline as cascaded-burst-synthetic with a mean burst length
+  of one 20 ms frame, so the loss is close to random. A word is 15 frames long, so
+  single lost frames delete almost no word. Compare it with the burst scenario at
+  the same loss rate.
+
+  '
+kind: cascaded
+tags:
+- cascaded
+seed: 0
+config:
+  loss:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.3
+  burst_ms: 20
+  clips: 16
+resources:
+  seconds: 10
+  memory_mb: 300
+expected:
+  loss_0pct.clips: 16
+  loss_0pct.lost_frames: 0.0
+  loss_0pct.wer: 0.0
+  loss_0pct.critical_tokens_hit: 32
+  loss_0pct.critical_tokens: 32
+  loss_0pct.exact_tool_calls: 16
+  loss_0pct.tool_names: 16
+  loss_5pct.clips: 16
+  loss_5pct.lost_frames: 0.0482
+  loss_5pct.wer: 0.0
+  loss_5pct.critical_tokens_hit: 32
+  loss_5pct.critical_tokens: 32
+  loss_5pct.exact_tool_calls: 16
+  loss_5pct.tool_names: 16
+  loss_10pct.clips: 16
+  loss_10pct.lost_frames: 0.1003
+  loss_10pct.wer: 0.0
+  loss_10pct.critical_tokens_hit: 32
+  loss_10pct.critical_tokens: 32
+  loss_10pct.exact_tool_calls: 16
+  loss_10pct.tool_names: 16
+  loss_30pct.clips: 16
+  loss_30pct.lost_frames: 0.2988
+  loss_30pct.wer: 0.0
+  loss_30pct.critical_tokens_hit: 32
+  loss_30pct.critical_tokens: 32
+  loss_30pct.exact_tool_calls: 16
+  loss_30pct.tool_names: 16

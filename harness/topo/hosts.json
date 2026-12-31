@@ -1,0 +1,8 @@
+{
+  "comment": "Example four-host topology for the live transport harness. Publisher and subscriber share one host so one clock measures send and receive times; replace the RFC 5737 example addresses with your lab hosts.",
+  "control": "ends",
+  "hosts": {"ends": "192.0.2.10", "shaper": "192.0.2.19", "relay2": "192.0.2.22", "harness": "192.0.2.7"},
+  "roles": {"pub": "ends", "sub": "ends", "sh": "shaper", "relay": "relay2"},
+  "tunnel_mtu": 1320,
+  "port_base": 52800
+}

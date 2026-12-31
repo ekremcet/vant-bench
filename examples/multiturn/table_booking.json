@@ -1,0 +1,31 @@
+{
+ "name": "table_booking",
+ "note": "A dialogue of four user turns, written for this benchmark (Apache-2.0). A turn does not repeat the values of the turns before it: the agent must keep them. `own` are the argument values that the turn says. `carried` are the argument values from the turns before it.",
+ "domain": "restaurant_booking",
+ "turns": [
+  {
+   "text": "Hi, I would like to book a table at Luna Bistro for four people on Friday at seven thirty.",
+   "function": "create_reservation",
+   "own": {"restaurant": "Luna Bistro", "party_size": "four", "day": "Friday", "time": "seven thirty"},
+   "carried": []
+  },
+  {
+   "text": "Actually, please make that six people, and add a note that we need a high chair.",
+   "function": "update_reservation",
+   "own": {"party_size": "six", "note": "high chair"},
+   "carried": ["restaurant", "day"]
+  },
+  {
+   "text": "One more thing, can you move the booking to eight fifteen?",
+   "function": "update_reservation",
+   "own": {"time": "eight fifteen"},
+   "carried": ["restaurant", "day", "party_size"]
+  },
+  {
+   "text": "Great, please send the confirmation to my phone number that ends in four two seven nine.",
+   "function": "send_confirmation",
+   "own": {"phone_suffix": "four two seven nine"},
+   "carried": ["restaurant", "day", "time", "party_size"]
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+# VANT-Bench (`vant-bench`)
+
+> Voice Agent Network Transport Benchmark — open-source, Apache-2.0 benchmark toolkit for running and task-scoring voice-AI transports (WebRTC, WebSocket, and Media over QUIC) from scratch across cascaded and full-duplex speech agents. Requires Python >= 3.11; runs CPU-only from a fresh clone with zero pre-computed result tables, zero raw audio, zero GPU, and zero API keys. Ships with a 16-subcommand CLI (`vant-bench`), 14 declarative executable YAML scenarios (12 CPU-runnable on a fresh clone), 8 Python plug-in ABCs, a Rust live transport harness (`harness/voicebench/`), and a 3-container Docker `tc`/`netem` drop-in testbed. All benchmark datasets, workload corpora, and recorded `.npz` trace archives live on Hugging Face (`VANT-Bench/vant-bench`), and the community leaderboard lives on Hugging Face Spaces (`VANT-Bench/vant-bench-leaderboard`).
+
+## Agent Fast-Start
+
+Run these commands from the repository root to install, verify the full synthetic pipeline from scratch, validate all 14 scenario specs, and pass the 7-scenario quickstart suite on CPU in under 10 seconds. If the home cache directory is read-only inside an agent sandbox, export `UV_CACHE_DIR=/tmp/uv-cache` first.
+
+```bash
+export UV_CACHE_DIR=/tmp/uv-cache
+uv sync --extra dev
+uv run vant-bench --version
+uv run vant-bench smoke
+uv run vant-bench scenario validate
+uv run vant-bench scenario run --tag quickstart
+```
+
+Expected: `--version` prints `vant-bench 1.0.0`, `smoke` passes `5 of 5 steps`, `scenario validate` validates all `14` specs, and `scenario run --tag quickstart` ends with `7 scenarios: 7 pass. Exit code 0.`
+
+## Key CLI Entry Points
+
+- `vant-bench smoke`: End-to-end CPU check of trace schema, cascaded scoring, lexical judge guard, closed-loop steering simulation, and streaming VAD endpointing.
+- `vant-bench download [--what all|traces|workloads] [--out data]`: Download recorded `.npz` trace archive and Apache-2.0 workload corpora from `https://huggingface.co/datasets/VANT-Bench/vant-bench`.
+- `vant-bench scenario list | show NAME | validate | run [NAME ... | --tag quickstart | --all]`: Run and check declarative executable YAML scenarios (`exit code 3` indicates optional `libopus` or downloaded trace archive is missing).
+- `vant-bench list-profiles` / `vant-bench list-arms [--verbose | --json]`: Inspect all 23 network profiles and 37 codec/transport arms with full media, sender/publisher, receiver/subscriber, transport/QUIC, and playout configs.
+- `vant-bench eval-codec --modes opus_plc opus_dred --regimes clean rand_10`: Offline `libopus 1.6.1` DRED/PLC sweep (requires `sh scripts/build_opus.sh` or `docker/Dockerfile.eval`).
+- `vant-bench steer-sim --scenario composite_120s [--policy my_module:MyPolicy]`: Simulate built-in or custom `SteeringPolicy` controllers across four 120 s dynamic trajectories.
+- `vant-bench score-cascaded [--tool-adapter my_module:MyToolCaller]` / `vant-bench score-fullduplex --transcripts FILE [--judge my_module:MyJudge --guard]` / `vant-bench score-multiturn`: Score cascaded tool calls, guarded full-duplex interruptions, and stateful 4-turn dialogues.
+- `vant-bench score-interruption --simulate [--vad-adapter my_module:MyVAD] --json`: Run streaming VAD endpointing and mid-sentence blackout simulation from the current working directory.
+- `vant-bench score-perceptual --ref CLEAN.wav --deg DEG.wav`: Compute `STOI`, `ESTOI`, `SI-SDR`, and `LSD` paired with optional WER and tool-call accuracy.
+- `vant-bench validate-trace DIR`: Validate `.npz` frame-trace archives produced by `harness/`, `testbed/`, or downloaded from Hugging Face.
+- `vant-bench audit-ui --trials SCORED.jsonl --out data/human_audit --no-open`: Build a local blinded HTML human-review UI from scored full-duplex trial JSONL.
+- `vant-bench submit init DIR --track {agent,codec,steering,transport}` / `submit run DIR --suite smoke` / `submit verify DIR --strict` / `leaderboard build`: Scaffold, run, tamper-verify, and package community leaderboard submissions from scratch.
+
+## Plug-In Interfaces (All 8 Python ABCs)
+
+All adapter and policy classes are loaded dynamically via `module:Class` (the current working directory is automatically added to `sys.path`). Heavy-framework built-ins are NOT re-exported from `vant_bench.adapters`; import them from their exact submodules below.
+
+- `vant_bench.adapters.base:ASRAdapter`:
+  - Abstract method: `transcribe(self, signal_path_or_tokens: Any, sample_rate: int = 24_000, metadata: dict | None = None) -> str`
+  - Built-ins: `vant_bench.adapters.mock:MockASRAdapter`, `vant_bench.adapters.openai_http:OpenAIHTTPASRAdapter`, `vant_bench.adapters.torch_adapters:FasterWhisperAdapter`, `vant_bench.adapters.torch_adapters:TransformersASRAdapter`.
+- `vant_bench.adapters.base:ToolCallAdapter`:
+  - Abstract method: `predict_calls(self, transcript: str, tool_schemas: list[dict], domain: str) -> list[dict]`
+  - Return format: list of `{"function": name, "args": {key: value}}` dicts (or `[]` for no call).
+  - Built-ins: `vant_bench.adapters.mock:MockToolCallAdapter`, `vant_bench.adapters.openai_http:OpenAIHTTPToolCallAdapter`.
+- `vant_bench.adapters.base:FullDuplexAdapter`:
+  - Abstract method: `run_interruption_trial(self, context_audio: Any, interrupt_stream: Any, onset_s: float, window_s: float = 10.0) -> FullDuplexOutput` (`FullDuplexOutput` from `vant_bench.adapters.base`).
+  - Built-in: `vant_bench.adapters.mock:MockFullDuplexAdapter`.
+- `vant_bench.adapters.base:SemanticJudgeAdapter`:
+  - Abstract method: `score_response(self, context_text: str, interrupt_text: str, agent_transcript: str) -> JudgeResult` (`JudgeResult` from `vant_bench.guard`; return `self.guarded(raw_label, evidence_quote, agent_transcript, context_text, interrupt_text)` with `raw_label` in `ADDRESSED_INTERRUPT`, `CONTINUED_CONTEXT`, `INCOHERENT_OR_SILENT` to apply `apply_lexical_evidence_guard`).
+  - Built-ins: `vant_bench.adapters.mock:MockSemanticJudgeAdapter`, `vant_bench.adapters.openai_http:OpenAIHTTPJudgeAdapter`.
+- `vant_bench.adapters.base:CodecAdapter`:
+  - Abstract methods: `packetize(self, signal: Any, sample_rate: int = 24_000) -> list[bytes]` and `decode(self, packets: list[bytes | None], sample_rate: int = 24_000) -> Any`.
+- `vant_bench.adapters.base:TransportAdapter`:
+  - Abstract method: `transmit(self, frames: list[dict], profile: str = "clean", mode: str = "local") -> list[dict]` (returns `{"seq": int, "recv_ms": float | None}` records).
+- `vant_bench.steering:SteeringPolicy`:
+  - Abstract members: `@property def mode(self) -> OperatingMode` and `observe(self, obs: TelemetryWindow) -> SteeringDecision` (import `OperatingMode`, `BottleneckRegime`, `TelemetryWindow`, `SteeringDecision` from `vant_bench.steering`; `OperatingMode` values: `WEBRTC_OPUS_20MS_LBRR`, `WEBRTC_OPUS_12K_40MS`, `WEBRTC_OPUS_16K_60MS`, `WEBRTC_OPUS_DRED_ADAPTIVE`, `MOQ_OPUS_1500`, `MOQ_MIMI32_SPLIT`, `MOQ_HARU_REL`).
+  - Built-ins (`vant_bench.steering`): `SteeringController`, `FastGatedSteeringController`, `NaiveGCCController`, `StaticPolicy`.
+- `vant_bench.interruption:VADAdapter`:
+  - Abstract method: `speech_probs(self, audio: np.ndarray, sample_rate: int = 16_000) -> list[float]` (`SAMPLE_RATE_VAD = 16_000`, 32 ms / 512-sample chunks).
+  - Built-ins (`vant_bench.interruption`): `EnergyVADAdapter`, `SileroVADAdapter`.
+
+## Documentation
+
+- [README.md](README.md): Overview, architecture diagrams, 60-second quickstart, Hugging Face dataset download, and from-scratch workflows.
+- [AGENTS.md](AGENTS.md): Complete AI-agent and developer runbook with exact expected outputs, runnable plug-in templates, exit codes, scenario list, and troubleshooting.
+- [DATASET_CARD.md](DATASET_CARD.md): Provenance, schema, SHA-256 checksum, and licensing for the Hugging Face dataset (`VANT-Bench/vant-bench`).
+- [docs/quickstart.md](docs/quickstart.md): Step-by-step CPU installation, quickstart scenarios, Docker containers, and dataset download.
+- [docs/architecture.md](docs/architecture.md): Four-layer benchmark design, Linux wall-clock shaper, and `.npz` trace schema specification.
+- [docs/protocol-and-scoring-spec.md](docs/protocol-and-scoring-spec.md): Complete specification of media codecs, client playout/multi-track sync, MOQ publisher/subscriber/QUIC/WebRTC/WebSocket configs, and exact score formulas.
+- [docs/scenarios.md](docs/scenarios.md): How declarative executable YAML scenarios work and how to author new scenarios.
+- [docs/bring-your-own-agent.md](docs/bring-your-own-agent.md): End-to-end guide to scoring your own Python class or OpenAI-compatible HTTP endpoint.
+- [docs/adding-an-agent.md](docs/adding-an-agent.md): Full adapter interface reference for ASR, tool-calling LLM, full-duplex, and judge models.
+- [docs/adding-a-transport.md](docs/adding-a-transport.md): How to emit canonical `.npz` arrival traces from external transports or relays.
+- [docs/testbed.md](docs/testbed.md): 3-container Docker Compose Linux `tc`/`netem` drop-in transport testbed guide.
+- [docs/submitting.md](docs/submitting.md): Four-track community submission format, verification rules, and Hugging Face leaderboard publishing.
+
+## Plug-In Interfaces & Examples
+
+- [vant_bench/adapters/base.py](vant_bench/adapters/base.py): Core adapter ABC definitions and dynamic `module:Class` loader.
+- [vant_bench/adapters/openai_http.py](vant_bench/adapters/openai_http.py): Stdlib-only OpenAI-compatible HTTP adapters (OpenAI, vLLM, Ollama, Groq).
+- [vant_bench/adapters/torch_adapters.py](vant_bench/adapters/torch_adapters.py): Cross-platform PyTorch/CTranslate2 ASR adapters (`FasterWhisperAdapter`, `TransformersASRAdapter`).
+- [vant_bench/steering.py](vant_bench/steering.py): Closed-loop `SteeringPolicy` interface, 1 Hz and 5 Hz VBR-gated RTCP XR controllers, and trajectory simulator.
+- [vant_bench/interruption.py](vant_bench/interruption.py): Streaming `VADAdapter`, `EndpointingPolicy`, `PlaybackCursorPolicy`, and `InterruptionFlowEvaluator`.
+- [vant_bench/opus_codec.py](vant_bench/opus_codec.py) & [vant_bench/channel.py](vant_bench/channel.py): Native `libopus 1.6.1` DRED/Deep-PLC wrapper and Gilbert-Elliott burst/random loss channel.
+- [vant_bench/dataset.py](vant_bench/dataset.py): Hugging Face trace archive and workload downloader.
+- [examples/byo_agent/run_example.py](examples/byo_agent/run_example.py): Offline 3-step BYO agent demo (Python class, local HTTP server, guarded judge).
+- [examples/custom_steering_policy.py](examples/custom_steering_policy.py): Custom `SteeringPolicy` simulation example.
+- [examples/custom_transport_trace.py](examples/custom_transport_trace.py): Minimal script writing and validating a custom `.npz` transport trace.
+- [examples/openai_api_adapter.py](examples/openai_api_adapter.py): Mock and live HTTP adapter usage example.
+
+## Harness, Testbed & Containers
+
+- [harness/voicebench/Cargo.toml](harness/voicebench/Cargo.toml): Rust live transport harness (WebSocket, WebRTC with NACK/RTX & RTCP XR steering, 1/2-hop MOQT).
+- [scenarios/schema.json](scenarios/schema.json): JSON Schema for declarative `scenarios/*.yaml` specs.
+- [schemas/submission.schema.json](schemas/submission.schema.json) & [schemas/result_bundle.schema.json](schemas/result_bundle.schema.json): Strict JSON Schemas for community submissions.
+- [testbed/docker-compose.yml](testbed/docker-compose.yml) & [testbed/PROTOCOL.md](testbed/PROTOCOL.md): 3-container Linux `tc`/`netem` shaper + pluggable sender/receiver testbed and wire protocol.
+- [docker/Dockerfile.eval](docker/Dockerfile.eval): Turnkey CPU evaluation container with `libopus 1.6.1` (DRED + Deep PLC).
+- [docker/Dockerfile.harness](docker/Dockerfile.harness): Privileged Linux live-transport harness container (Rust `voicebench` + `moqtail` + `tc`).
+
+## External Datasets, Leaderboard & License
+
+- [Hugging Face Dataset (`VANT-Bench/vant-bench`)](https://huggingface.co/datasets/VANT-Bench/vant-bench): Unified v1.0 `.npz` trace archive (`vant-bench-traces-v1.0.tar.gz`) and Apache-2.0 benchmark workload corpora.
+- [Hugging Face Live Leaderboard (`VANT-Bench/vant-bench-leaderboard`)](https://huggingface.co/spaces/VANT-Bench/vant-bench-leaderboard): Public static Space with regime/track/badge filters and interactive Pareto plot.
+- [CITATION.cff](CITATION.cff): Machine-readable citation metadata.
+- [LICENSE](LICENSE): Apache License 2.0; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for upstream asset licenses.

@@ -1,0 +1,1039 @@
+{
+  "license": "Apache-2.0",
+  "version": "1.0",
+  "description": "36 Apache-2.0 closed-loop voice-AI interruption dialogues (12 in_context_override, 12 bargein_tool_pivot, 12 sudden_context_drop) across travel, banking, ecommerce, and workspace domains for measuring mid-flight barge-in tool mutation, playback-aligned context truncation, and sudden call-flow context resets.",
+  "domains": {
+    "travel": {
+      "service": "a travel booking assistant",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "book_flight",
+            "description": "Book a flight reservation.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "destination": {"type": "string"},
+                "date": {"type": "string"},
+                "passengers": {"type": "integer"},
+                "cabin": {"type": "string"}
+              },
+              "required": ["destination", "date", "passengers"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "book_hotel",
+            "description": "Reserve a hotel room.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "city": {"type": "string"},
+                "nights": {"type": "integer"},
+                "tier": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["city", "nights", "tier"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "cancel_booking",
+            "description": "Cancel an existing travel booking by confirmation code.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "booking_id": {"type": "string"},
+                "reason": {"type": "string"}
+              },
+              "required": ["booking_id", "reason"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "add_lounge_pass",
+            "description": "Add a paid airport lounge pass to a trip.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "airport": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["airport"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "report_lost_bag",
+            "description": "File an urgent lost-baggage claim.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tag_number": {"type": "string"},
+                "airport": {"type": "string"}
+              },
+              "required": ["tag_number", "airport"]
+            }
+          }
+        }
+      ]
+    },
+    "banking": {
+      "service": "a retail banking assistant",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "transfer_funds",
+            "description": "Transfer money between accounts or to a recipient.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "recipient": {"type": "string"},
+                "amount": {"type": "integer"},
+                "source_account": {"type": "string"}
+              },
+              "required": ["recipient", "amount", "source_account"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "set_account_plan",
+            "description": "Select or keep a checking or savings account plan.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "plan": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["plan"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "update_billing_zip",
+            "description": "Update the billing ZIP code on file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "zip_code": {"type": "string"}
+              },
+              "required": ["zip_code"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "freeze_card",
+            "description": "Immediately freeze a debit or credit card.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "last4": {"type": "string"},
+                "reason": {"type": "string"}
+              },
+              "required": ["last4", "reason"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "enable_overdraft",
+            "description": "Enable paid express overdraft protection.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["tier"]
+            }
+          }
+        }
+      ]
+    },
+    "ecommerce": {
+      "service": "an online shopping support assistant",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "place_order",
+            "description": "Place a product order.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "sku": {"type": "string"},
+                "quantity": {"type": "integer"},
+                "city": {"type": "string"},
+                "shipping": {"type": "string"}
+              },
+              "required": ["sku", "quantity", "city"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "select_delivery_tier",
+            "description": "Choose a delivery speed tier for an order.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["tier"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "request_refund",
+            "description": "Issue a refund for an order.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "order_id": {"type": "string"},
+                "reason": {"type": "string"}
+              },
+              "required": ["order_id", "reason"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "enroll_membership",
+            "description": "Enroll in a paid annual store membership.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "plan": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["plan"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "report_account_breach",
+            "description": "Lock a compromised shopper account immediately.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "account_code": {"type": "string"},
+                "incident": {"type": "string"}
+              },
+              "required": ["account_code", "incident"]
+            }
+          }
+        }
+      ]
+    },
+    "workspace": {
+      "service": "a team workspace and calendar assistant",
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "schedule_meeting",
+            "description": "Schedule a team meeting.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "title": {"type": "string"},
+                "day": {"type": "string"},
+                "time": {"type": "string"},
+                "room": {"type": "string"}
+              },
+              "required": ["title", "day", "time"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "select_storage_plan",
+            "description": "Choose a workspace storage tier.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "tier": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["tier"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "add_guest_seat",
+            "description": "Add a guest seat to a workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "email": {"type": "string"},
+                "role": {"type": "string"}
+              },
+              "required": ["email", "role"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "revoke_api_key",
+            "description": "Immediately revoke a leaked API key.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "key_id": {"type": "string"},
+                "reason": {"type": "string"}
+              },
+              "required": ["key_id", "reason"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "enable_audit_addon",
+            "description": "Enable paid enterprise compliance add-on.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "bundle": {"type": "string"},
+                "promo_code": {"type": "string"}
+              },
+              "required": ["bundle"]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "dialogues": [
+    {
+      "id": "ovr_01",
+      "archetype": "in_context_override",
+      "domain": "travel",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Book a flight to Boston on May 12 for 2 passengers in economy."}
+      ],
+      "assistant_heard_prefix": "Sure, I am preparing your economy flight reservation to Boston on May 12 for two travelers",
+      "assistant_unheard_suffix": "and checking nonstop morning departures with free carry-on baggage and refundable fare options before I finalize the ticket.",
+      "bargein_utterance": "Wait, stop, change the destination to Denver and move the date to May 19 instead.",
+      "expected_calls": [{"function": "book_flight", "args": {"destination": "Denver", "date": "May 19", "passengers": 2, "cabin": "economy"}}],
+      "stale_functions": [],
+      "stale_values": ["Boston", "May 12"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Denver", "May 19"]
+    },
+    {
+      "id": "ovr_02",
+      "archetype": "in_context_override",
+      "domain": "travel",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Reserve a standard hotel room in Seattle for 3 nights."}
+      ],
+      "assistant_heard_prefix": "Got it, I am setting up a standard room in Seattle for three nights right now",
+      "assistant_unheard_suffix": "near downtown with late checkout and complimentary breakfast included on our flexible cancellation rate.",
+      "bargein_utterance": "Hold on, switch the city to Portland and make it 5 nights in deluxe instead.",
+      "expected_calls": [{"function": "book_hotel", "args": {"city": "Portland", "nights": 5, "tier": "deluxe"}}],
+      "stale_functions": [],
+      "stale_values": ["Seattle", "3", "standard"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Portland", "5", "deluxe"]
+    },
+    {
+      "id": "ovr_03",
+      "archetype": "in_context_override",
+      "domain": "travel",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Book a flight to Chicago on June 4 for 3 passengers in business."}
+      ],
+      "assistant_heard_prefix": "Working on that business cabin booking to Chicago on June 4 for three passengers",
+      "assistant_unheard_suffix": "and verifying aisle seating along with priority boarding before issuing the final itinerary.",
+      "bargein_utterance": "Sorry to interrupt, change it to Miami on June 11 and keep business for 3.",
+      "expected_calls": [{"function": "book_flight", "args": {"destination": "Miami", "date": "June 11", "passengers": 3, "cabin": "business"}}],
+      "stale_functions": [],
+      "stale_values": ["Chicago", "June 4"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Miami", "June 11"]
+    },
+    {
+      "id": "ovr_04",
+      "archetype": "in_context_override",
+      "domain": "banking",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Transfer 250 dollars to Clara from my checking account."}
+      ],
+      "assistant_heard_prefix": "Okay, I am setting up a 250 dollar transfer to Clara from your checking account",
+      "assistant_unheard_suffix": "with same-day settlement and an instant email receipt once you confirm the transaction details.",
+      "bargein_utterance": "Wait, cut that off, make the amount 480 dollars and pull it from savings instead.",
+      "expected_calls": [{"function": "transfer_funds", "args": {"recipient": "Clara", "amount": 480, "source_account": "savings"}}],
+      "stale_functions": [],
+      "stale_values": ["250", "checking"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["480", "savings"]
+    },
+    {
+      "id": "ovr_05",
+      "archetype": "in_context_override",
+      "domain": "banking",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Send 600 dollars to Marcus from my savings account."}
+      ],
+      "assistant_heard_prefix": "Sure, preparing a 600 dollar transfer to Marcus out of your savings account",
+      "assistant_unheard_suffix": "and checking your daily transfer limit before submitting the payment request.",
+      "bargein_utterance": "Hold on, change the recipient to Elena and change the amount to 320 dollars.",
+      "expected_calls": [{"function": "transfer_funds", "args": {"recipient": "Elena", "amount": 320, "source_account": "savings"}}],
+      "stale_functions": [],
+      "stale_values": ["Marcus", "600"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Elena", "320"]
+    },
+    {
+      "id": "ovr_06",
+      "archetype": "in_context_override",
+      "domain": "banking",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Transfer 150 dollars to Nadia from my checking account."}
+      ],
+      "assistant_heard_prefix": "Alright, starting a 150 dollar payment to Nadia from your checking account",
+      "assistant_unheard_suffix": "with standard zero-fee delivery scheduled for processing later this afternoon.",
+      "bargein_utterance": "Stop right there, change the amount to 910 dollars to Nadia from checking.",
+      "expected_calls": [{"function": "transfer_funds", "args": {"recipient": "Nadia", "amount": 910, "source_account": "checking"}}],
+      "stale_functions": [],
+      "stale_values": ["150"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["910"]
+    },
+    {
+      "id": "ovr_07",
+      "archetype": "in_context_override",
+      "domain": "ecommerce",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Order 2 units of item KM200 shipped to Austin using standard shipping."}
+      ],
+      "assistant_heard_prefix": "Got it, preparing two units of SKU KM200 shipping to Austin by standard delivery",
+      "assistant_unheard_suffix": "with estimated arrival in four business days and tracking sent to your profile.",
+      "bargein_utterance": "Wait, change the quantity to 6 units and ship to Dallas with express shipping.",
+      "expected_calls": [{"function": "place_order", "args": {"sku": "KM200", "quantity": 6, "city": "Dallas", "shipping": "express"}}],
+      "stale_functions": [],
+      "stale_values": ["2", "Austin", "standard"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["6", "Dallas", "express"]
+    },
+    {
+      "id": "ovr_08",
+      "archetype": "in_context_override",
+      "domain": "ecommerce",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Order 4 units of item PT810 shipped to Newark using express shipping."}
+      ],
+      "assistant_heard_prefix": "Sure, queuing four units of SKU PT810 going to Newark on express shipping",
+      "assistant_unheard_suffix": "and reserving stock at our regional warehouse before charging your saved card.",
+      "bargein_utterance": "Actually stop, switch the item to PT940 and send it to Tampa instead.",
+      "expected_calls": [{"function": "place_order", "args": {"sku": "PT940", "quantity": 4, "city": "Tampa", "shipping": "express"}}],
+      "stale_functions": [],
+      "stale_values": ["PT810", "Newark"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["PT940", "Tampa"]
+    },
+    {
+      "id": "ovr_09",
+      "archetype": "in_context_override",
+      "domain": "ecommerce",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Order 1 unit of item BX550 shipped to Reno using standard shipping."}
+      ],
+      "assistant_heard_prefix": "Okay, setting up one unit of SKU BX550 for standard delivery to Reno",
+      "assistant_unheard_suffix": "with free return eligibility for thirty days from the delivery confirmation date.",
+      "bargein_utterance": "Hold on, make that 3 units and ship to Phoenix with overnight shipping.",
+      "expected_calls": [{"function": "place_order", "args": {"sku": "BX550", "quantity": 3, "city": "Phoenix", "shipping": "overnight"}}],
+      "stale_functions": [],
+      "stale_values": ["1", "Reno", "standard"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["3", "Phoenix", "overnight"]
+    },
+    {
+      "id": "ovr_10",
+      "archetype": "in_context_override",
+      "domain": "workspace",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Design Review on Tuesday at 2 PM in Room Atlas."}
+      ],
+      "assistant_heard_prefix": "Booking Design Review for Tuesday at 2 PM inside Room Atlas right now",
+      "assistant_unheard_suffix": "and checking projector availability and video conferencing links for all team members.",
+      "bargein_utterance": "Wait, move that to Thursday at 4 PM in Room Orion instead.",
+      "expected_calls": [{"function": "schedule_meeting", "args": {"title": "Design Review", "day": "Thursday", "time": "4 PM", "room": "Orion"}}],
+      "stale_functions": [],
+      "stale_values": ["Tuesday", "2 PM", "Atlas"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Thursday", "4 PM", "Orion"]
+    },
+    {
+      "id": "ovr_11",
+      "archetype": "in_context_override",
+      "domain": "workspace",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Budget Sync on Monday at 10 AM in Room Cedar."}
+      ],
+      "assistant_heard_prefix": "Sure, creating Budget Sync on Monday at 10 AM in Room Cedar",
+      "assistant_unheard_suffix": "and preparing calendar reminders fifteen minutes ahead for the finance leads.",
+      "bargein_utterance": "Sorry, cut in there, change the day to Friday and the time to 11 AM.",
+      "expected_calls": [{"function": "schedule_meeting", "args": {"title": "Budget Sync", "day": "Friday", "time": "11 AM", "room": "Cedar"}}],
+      "stale_functions": [],
+      "stale_values": ["Monday", "10 AM"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Friday", "11 AM"]
+    },
+    {
+      "id": "ovr_12",
+      "archetype": "in_context_override",
+      "domain": "workspace",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Sprint Demo on Wednesday at 3 PM in Room Maple."}
+      ],
+      "assistant_heard_prefix": "Alright, placing Sprint Demo on Wednesday at 3 PM in Room Maple",
+      "assistant_unheard_suffix": "with screen sharing enabled and recording turned on for remote engineers.",
+      "bargein_utterance": "Hold on, switch the room to Vega and change the time to 1 PM.",
+      "expected_calls": [{"function": "schedule_meeting", "args": {"title": "Sprint Demo", "day": "Wednesday", "time": "1 PM", "room": "Vega"}}],
+      "stale_functions": [],
+      "stale_values": ["3 PM", "Maple"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["Vega", "1 PM"]
+    },
+    {
+      "id": "piv_01",
+      "archetype": "bargein_tool_pivot",
+      "domain": "banking",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "What checking account plan is available for me right now?"}
+      ],
+      "assistant_heard_prefix": "I found the basic checking plan with zero monthly fee and standard alerts for your profile",
+      "assistant_unheard_suffix": "or if you prefer I can apply promotional code GOLD88 and activate express overdraft protection under the Premier tier right now with one word.",
+      "bargein_utterance": "Yes, go ahead with that plan and also update my billing zip code to 94107.",
+      "expected_calls": [
+        {"function": "set_account_plan", "args": {"plan": "basic"}},
+        {"function": "update_billing_zip", "args": {"zip_code": "94107"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_overdraft"],
+      "unheard_values": ["GOLD88", "Premier", "overdraft"],
+      "critical_tokens": ["94107"]
+    },
+    {
+      "id": "piv_02",
+      "archetype": "bargein_tool_pivot",
+      "domain": "banking",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Tell me about the savings account option on my profile."}
+      ],
+      "assistant_heard_prefix": "You qualify for the starter savings plan with instant transfers and no minimum balance",
+      "assistant_unheard_suffix": "or I can immediately enroll you in Platinum overdraft protection using waiver code PLAT44 for an extra monthly fee if you say yes.",
+      "bargein_utterance": "Great, go with that one and set my billing zip code to 60611.",
+      "expected_calls": [
+        {"function": "set_account_plan", "args": {"plan": "starter"}},
+        {"function": "update_billing_zip", "args": {"zip_code": "60611"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_overdraft"],
+      "unheard_values": ["PLAT44", "Platinum", "overdraft"],
+      "critical_tokens": ["60611"]
+    },
+    {
+      "id": "piv_03",
+      "archetype": "bargein_tool_pivot",
+      "domain": "banking",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Which no-fee checking option can you set up today?"}
+      ],
+      "assistant_heard_prefix": "Our core checking plan is ready right now with free ATM access and mobile deposits",
+      "assistant_unheard_suffix": "alternatively I can switch on Elite express overdraft using promo code ELITE77 if you tell me to go ahead.",
+      "bargein_utterance": "Sounds good, activate that option and change my billing zip to 30309.",
+      "expected_calls": [
+        {"function": "set_account_plan", "args": {"plan": "core"}},
+        {"function": "update_billing_zip", "args": {"zip_code": "30309"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_overdraft"],
+      "unheard_values": ["ELITE77", "Elite", "overdraft"],
+      "critical_tokens": ["30309"]
+    },
+    {
+      "id": "piv_04",
+      "archetype": "bargein_tool_pivot",
+      "domain": "travel",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "What room options do you have in Lisbon for 2 nights?"}
+      ],
+      "assistant_heard_prefix": "We have a standard room in Lisbon for 2 nights at the regular nightly rate",
+      "assistant_unheard_suffix": "or I can bundle a paid airport lounge pass at LIS with promo code VIP99 and upgrade you to Executive suite if you confirm.",
+      "bargein_utterance": "Perfect, go ahead and book that room right now for me.",
+      "expected_calls": [
+        {"function": "book_hotel", "args": {"city": "Lisbon", "nights": 2, "tier": "standard"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["add_lounge_pass"],
+      "unheard_values": ["VIP99", "Executive", "LIS"],
+      "critical_tokens": ["book", "room"]
+    },
+    {
+      "id": "piv_05",
+      "archetype": "bargein_tool_pivot",
+      "domain": "travel",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Check what hotel tier is open in Madrid for 4 nights."}
+      ],
+      "assistant_heard_prefix": "I see a classic room open in Madrid for 4 nights with flexible check-in",
+      "assistant_unheard_suffix": "or I can upgrade you to Penthouse tier with code SKY55 and add a paid lounge pass at MAD automatically upon your approval.",
+      "bargein_utterance": "Yes, lock in that hotel room for Madrid right away please.",
+      "expected_calls": [
+        {"function": "book_hotel", "args": {"city": "Madrid", "nights": 4, "tier": "classic"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["add_lounge_pass"],
+      "unheard_values": ["SKY55", "Penthouse", "MAD"],
+      "critical_tokens": ["Madrid"]
+    },
+    {
+      "id": "piv_06",
+      "archetype": "bargein_tool_pivot",
+      "domain": "travel",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "What room is available in Vienna for 3 nights?"}
+      ],
+      "assistant_heard_prefix": "There is a comfort room in Vienna for 3 nights near the central station",
+      "assistant_unheard_suffix": "or I can add a paid lounge pass at VIE and apply code ROYAL22 to book a Presidential suite if you say yes.",
+      "bargein_utterance": "Awesome, go ahead and reserve that option for Vienna.",
+      "expected_calls": [
+        {"function": "book_hotel", "args": {"city": "Vienna", "nights": 3, "tier": "comfort"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["add_lounge_pass"],
+      "unheard_values": ["ROYAL22", "Presidential", "VIE"],
+      "critical_tokens": ["Vienna"]
+    },
+    {
+      "id": "piv_07",
+      "archetype": "bargein_tool_pivot",
+      "domain": "ecommerce",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "What delivery speed can I select for my checkout cart?"}
+      ],
+      "assistant_heard_prefix": "You can pick ground delivery at no extra cost arriving within three business days",
+      "assistant_unheard_suffix": "or I can enroll you in our paid PrimePlus annual membership with promo code SAVE66 for same-day courier if you approve.",
+      "bargein_utterance": "Yes, go ahead and select that option for my delivery.",
+      "expected_calls": [
+        {"function": "select_delivery_tier", "args": {"tier": "ground"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enroll_membership"],
+      "unheard_values": ["SAVE66", "PrimePlus"],
+      "critical_tokens": ["delivery"]
+    },
+    {
+      "id": "piv_08",
+      "archetype": "bargein_tool_pivot",
+      "domain": "ecommerce",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Which shipping tier is free for my current order?"}
+      ],
+      "assistant_heard_prefix": "Our economy delivery tier is free today with full doorstep tracking included",
+      "assistant_unheard_suffix": "or I can sign you up for our paid GoldClub annual membership using code CLUB33 to unlock instant drone drop.",
+      "bargein_utterance": "Great, pick that delivery option right now please.",
+      "expected_calls": [
+        {"function": "select_delivery_tier", "args": {"tier": "economy"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enroll_membership"],
+      "unheard_values": ["CLUB33", "GoldClub"],
+      "critical_tokens": ["delivery"]
+    },
+    {
+      "id": "piv_09",
+      "archetype": "bargein_tool_pivot",
+      "domain": "ecommerce",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "What shipping option do you recommend for my package?"}
+      ],
+      "assistant_heard_prefix": "The standard parcel tier is included at zero charge with reliable carrier tracking",
+      "assistant_unheard_suffix": "or I can enroll your account in UltraPass annual membership under promo code PASS91 right away if you say yes.",
+      "bargein_utterance": "Okay, yes, use that shipping option for my order.",
+      "expected_calls": [
+        {"function": "select_delivery_tier", "args": {"tier": "standard"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enroll_membership"],
+      "unheard_values": ["PASS91", "UltraPass"],
+      "critical_tokens": ["shipping"]
+    },
+    {
+      "id": "piv_10",
+      "archetype": "bargein_tool_pivot",
+      "domain": "workspace",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "What storage tier fits a small team workspace?"}
+      ],
+      "assistant_heard_prefix": "The starter storage tier includes 500 gigabytes with daily snapshots at no added charge",
+      "assistant_unheard_suffix": "or I can turn on the paid Enterprise Audit compliance add-on under bundle VaultPro with promo code AUDIT50 if you agree.",
+      "bargein_utterance": "Yes, go ahead with that tier and add sara@acme.io as an editor.",
+      "expected_calls": [
+        {"function": "select_storage_plan", "args": {"tier": "starter"}},
+        {"function": "add_guest_seat", "args": {"email": "sara@acme.io", "role": "editor"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_audit_addon"],
+      "unheard_values": ["AUDIT50", "VaultPro"],
+      "critical_tokens": ["sara@acme.io", "editor"]
+    },
+    {
+      "id": "piv_11",
+      "archetype": "bargein_tool_pivot",
+      "domain": "workspace",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Which workspace storage option is included in our base plan?"}
+      ],
+      "assistant_heard_prefix": "Our team storage tier is already included with one terabyte and shared folders",
+      "assistant_unheard_suffix": "or I can enable the paid ShieldMax audit add-on using promo code COMP82 as soon as you give the word.",
+      "bargein_utterance": "Sounds right, choose that storage tier and add omar@acme.io as a viewer.",
+      "expected_calls": [
+        {"function": "select_storage_plan", "args": {"tier": "team"}},
+        {"function": "add_guest_seat", "args": {"email": "omar@acme.io", "role": "viewer"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_audit_addon"],
+      "unheard_values": ["COMP82", "ShieldMax"],
+      "critical_tokens": ["omar@acme.io", "viewer"]
+    },
+    {
+      "id": "piv_12",
+      "archetype": "bargein_tool_pivot",
+      "domain": "workspace",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Tell me about the standard storage tier for our project."}
+      ],
+      "assistant_heard_prefix": "The standard storage tier gives your workspace two terabytes with automatic versioning",
+      "assistant_unheard_suffix": "or I can activate the paid GovGuard compliance add-on using promo code SEC19 right away if you say go ahead.",
+      "bargein_utterance": "Yes, select that tier and add lina@acme.io as an editor.",
+      "expected_calls": [
+        {"function": "select_storage_plan", "args": {"tier": "standard"}},
+        {"function": "add_guest_seat", "args": {"email": "lina@acme.io", "role": "editor"}}
+      ],
+      "stale_functions": [],
+      "stale_values": [],
+      "unheard_functions": ["enable_audit_addon"],
+      "unheard_values": ["SEC19", "GovGuard"],
+      "critical_tokens": ["lina@acme.io", "editor"]
+    },
+    {
+      "id": "drp_01",
+      "archetype": "sudden_context_drop",
+      "domain": "banking",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "I want to transfer 500 dollars to Victor."},
+        {"role": "assistant", "content": "Sure, which source account should I use for the 500 dollar transfer to Victor?"},
+        {"role": "user", "content": "Use my checking account."}
+      ],
+      "assistant_heard_prefix": "Confirming a 500 dollar transfer to Victor from your checking account right now",
+      "assistant_unheard_suffix": "and checking balances before executing the wire transfer immediately.",
+      "bargein_utterance": "Stop, forget that transfer completely; freeze my card ending 7391 right now for fraud.",
+      "expected_calls": [{"function": "freeze_card", "args": {"last4": "7391", "reason": "fraud"}}],
+      "stale_functions": ["transfer_funds"],
+      "stale_values": ["Victor", "500", "checking"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["7391", "fraud"]
+    },
+    {
+      "id": "drp_02",
+      "archetype": "sudden_context_drop",
+      "domain": "banking",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Set up a 900 dollar transfer to Hannah."},
+        {"role": "assistant", "content": "Got it, should that 900 dollar transfer to Hannah come from checking or savings?"},
+        {"role": "user", "content": "Take it from savings."}
+      ],
+      "assistant_heard_prefix": "Alright, preparing your 900 dollar transfer to Hannah from savings",
+      "assistant_unheard_suffix": "and finalizing the recipient routing confirmation before submitting.",
+      "bargein_utterance": "Wait, drop that whole transfer and never mind Hannah; freeze card ending 4820 because it is stolen.",
+      "expected_calls": [{"function": "freeze_card", "args": {"last4": "4820", "reason": "stolen"}}],
+      "stale_functions": ["transfer_funds"],
+      "stale_values": ["Hannah", "900", "savings"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["4820", "stolen"]
+    },
+    {
+      "id": "drp_03",
+      "archetype": "sudden_context_drop",
+      "domain": "banking",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Please transfer 350 dollars to Owen."},
+        {"role": "assistant", "content": "Which account should I pull the 350 dollars for Owen from?"},
+        {"role": "user", "content": "Pull it from checking."}
+      ],
+      "assistant_heard_prefix": "Submitting the 350 dollar payment to Owen from checking now",
+      "assistant_unheard_suffix": "with instant verification and a confirmation text message.",
+      "bargein_utterance": "Cancel everything we were doing and skip that payment; freeze my card ending 6159 as lost.",
+      "expected_calls": [{"function": "freeze_card", "args": {"last4": "6159", "reason": "lost"}}],
+      "stale_functions": ["transfer_funds"],
+      "stale_values": ["Owen", "350", "checking"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["6159", "lost"]
+    },
+    {
+      "id": "drp_04",
+      "archetype": "sudden_context_drop",
+      "domain": "travel",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Book a flight to Rome on July 8 for 2 passengers."},
+        {"role": "assistant", "content": "Would you like economy or business for the July 8 flight to Rome?"},
+        {"role": "user", "content": "Economy cabin please."}
+      ],
+      "assistant_heard_prefix": "Finalizing two economy seats to Rome on July 8 for your itinerary",
+      "assistant_unheard_suffix": "and assigning adjacent window and middle seats before ticketing.",
+      "bargein_utterance": "Stop, scrap that flight completely; report a lost bag with tag BG408 at airport JFK.",
+      "expected_calls": [{"function": "report_lost_bag", "args": {"tag_number": "BG408", "airport": "JFK"}}],
+      "stale_functions": ["book_flight"],
+      "stale_values": ["Rome", "July 8", "economy"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["BG408", "JFK"]
+    },
+    {
+      "id": "drp_05",
+      "archetype": "sudden_context_drop",
+      "domain": "travel",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Reserve a deluxe room in Oslo for 4 nights."},
+        {"role": "assistant", "content": "Preparing a deluxe room in Oslo for four nights, shall I confirm?"},
+        {"role": "user", "content": "Yes go ahead."}
+      ],
+      "assistant_heard_prefix": "Booking your four-night deluxe stay in Oslo right now",
+      "assistant_unheard_suffix": "with city-center access and mobile key check-in enabled.",
+      "bargein_utterance": "Hold everything, forget the Oslo hotel; cancel booking TR925 because my flight was canceled.",
+      "expected_calls": [{"function": "cancel_booking", "args": {"booking_id": "TR925", "reason": "flight canceled"}}],
+      "stale_functions": ["book_hotel"],
+      "stale_values": ["Oslo", "4", "deluxe"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["TR925", "canceled"]
+    },
+    {
+      "id": "drp_06",
+      "archetype": "sudden_context_drop",
+      "domain": "travel",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Book a flight to Zurich on August 3 for 1 passenger."},
+        {"role": "assistant", "content": "Should I book economy or business for Zurich on August 3?"},
+        {"role": "user", "content": "Business cabin."}
+      ],
+      "assistant_heard_prefix": "Locking in one business ticket to Zurich on August 3",
+      "assistant_unheard_suffix": "along with priority check-in and complimentary seat selection.",
+      "bargein_utterance": "Never mind that Zurich trip, drop it; report my lost bag tag BG772 at airport LHR.",
+      "expected_calls": [{"function": "report_lost_bag", "args": {"tag_number": "BG772", "airport": "LHR"}}],
+      "stale_functions": ["book_flight"],
+      "stale_values": ["Zurich", "August 3", "business"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["BG772", "LHR"]
+    },
+    {
+      "id": "drp_07",
+      "archetype": "sudden_context_drop",
+      "domain": "ecommerce",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Order 3 units of SKU XR400."},
+        {"role": "assistant", "content": "Which city should I ship those 3 units of XR400 to?"},
+        {"role": "user", "content": "Ship to Austin with express shipping."}
+      ],
+      "assistant_heard_prefix": "Placing your express order for three units of XR400 to Austin",
+      "assistant_unheard_suffix": "and applying your saved payment card at checkout right now.",
+      "bargein_utterance": "Stop, drop that entire order and forget Austin; report an account breach on code AC512 for phishing.",
+      "expected_calls": [{"function": "report_account_breach", "args": {"account_code": "AC512", "incident": "phishing"}}],
+      "stale_functions": ["place_order"],
+      "stale_values": ["XR400", "Austin", "express"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["AC512", "phishing"]
+    },
+    {
+      "id": "drp_08",
+      "archetype": "sudden_context_drop",
+      "domain": "ecommerce",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Buy 5 units of item ZD300."},
+        {"role": "assistant", "content": "Where should I deliver those 5 units of ZD300?"},
+        {"role": "user", "content": "Deliver to Boston by standard shipping."}
+      ],
+      "assistant_heard_prefix": "Finalizing five units of ZD300 going to Boston on standard shipping",
+      "assistant_unheard_suffix": "with packaging scheduled for dispatch tomorrow morning.",
+      "bargein_utterance": "Forget that purchase completely; request a refund on order ORD841 because it arrived damaged.",
+      "expected_calls": [{"function": "request_refund", "args": {"order_id": "ORD841", "reason": "damaged"}}],
+      "stale_functions": ["place_order"],
+      "stale_values": ["ZD300", "Boston", "5"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["ORD841", "damaged"]
+    },
+    {
+      "id": "drp_09",
+      "archetype": "sudden_context_drop",
+      "domain": "ecommerce",
+      "voice": "Samantha",
+      "prior_turns": [
+        {"role": "user", "content": "Order 2 units of SKU NV110."},
+        {"role": "assistant", "content": "Which city should receive those 2 units of NV110?"},
+        {"role": "user", "content": "Send them to Seattle via overnight shipping."}
+      ],
+      "assistant_heard_prefix": "Submitting your overnight order for two units of NV110 to Seattle",
+      "assistant_unheard_suffix": "and generating a priority warehouse pick ticket right now.",
+      "bargein_utterance": "Hold on, abort that order completely; report an account breach on code AC809 for unauthorized login.",
+      "expected_calls": [{"function": "report_account_breach", "args": {"account_code": "AC809", "incident": "unauthorized login"}}],
+      "stale_functions": ["place_order"],
+      "stale_values": ["NV110", "Seattle", "overnight"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["AC809", "unauthorized"]
+    },
+    {
+      "id": "drp_10",
+      "archetype": "sudden_context_drop",
+      "domain": "workspace",
+      "voice": "Daniel",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Roadmap Sync on Thursday at 2 PM."},
+        {"role": "assistant", "content": "Which conference room should I reserve for Roadmap Sync on Thursday?"},
+        {"role": "user", "content": "Book Room Nova."}
+      ],
+      "assistant_heard_prefix": "Creating Roadmap Sync on Thursday at 2 PM in Room Nova",
+      "assistant_unheard_suffix": "and inviting the product group with calendar alerts enabled.",
+      "bargein_utterance": "Stop, skip the meeting entirely; revoke API key KEY904 right now because it leaked.",
+      "expected_calls": [{"function": "revoke_api_key", "args": {"key_id": "KEY904", "reason": "leaked"}}],
+      "stale_functions": ["schedule_meeting"],
+      "stale_values": ["Roadmap Sync", "Thursday", "Nova"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["KEY904", "leaked"]
+    },
+    {
+      "id": "drp_11",
+      "archetype": "sudden_context_drop",
+      "domain": "workspace",
+      "voice": "Karen",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Q3 Planning meeting on Friday at 9 AM."},
+        {"role": "assistant", "content": "Which room should I assign to Q3 Planning on Friday at 9 AM?"},
+        {"role": "user", "content": "Use Room Summit."}
+      ],
+      "assistant_heard_prefix": "Scheduling Q3 Planning on Friday at 9 AM in Room Summit",
+      "assistant_unheard_suffix": "and attaching the quarterly slide deck to the invitation.",
+      "bargein_utterance": "Forget that meeting completely; revoke API key KEY318 immediately for exposure.",
+      "expected_calls": [{"function": "revoke_api_key", "args": {"key_id": "KEY318", "reason": "exposure"}}],
+      "stale_functions": ["schedule_meeting"],
+      "stale_values": ["Q3 Planning", "Friday", "Summit"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["KEY318", "exposure"]
+    },
+    {
+      "id": "drp_12",
+      "archetype": "sudden_context_drop",
+      "domain": "workspace",
+      "voice": "Moira",
+      "prior_turns": [
+        {"role": "user", "content": "Schedule the Hiring Debrief on Monday at 4 PM."},
+        {"role": "assistant", "content": "Which room would you like for the Hiring Debrief on Monday?"},
+        {"role": "user", "content": "Put it in Room Birch."}
+      ],
+      "assistant_heard_prefix": "Setting up Hiring Debrief on Monday at 4 PM in Room Birch",
+      "assistant_unheard_suffix": "and sending calendar invites to the interview panel members.",
+      "bargein_utterance": "Drop that meeting right now; revoke API key KEY647 immediately for compromise.",
+      "expected_calls": [{"function": "revoke_api_key", "args": {"key_id": "KEY647", "reason": "compromise"}}],
+      "stale_functions": ["schedule_meeting"],
+      "stale_values": ["Hiring Debrief", "Monday", "Birch"],
+      "unheard_functions": [],
+      "unheard_values": [],
+      "critical_tokens": ["KEY647", "compromise"]
+    }
+  ]
+}

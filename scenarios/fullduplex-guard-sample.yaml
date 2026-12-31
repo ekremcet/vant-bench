@@ -1,0 +1,24 @@
+name: fullduplex-guard-sample
+title: Judge and lexical evidence guard on 14 sample interruption trials with silent-user controls
+description: >
+  Labels the trials of examples/byo_agent/trials_sample.jsonl with the lenient mock judge, then applies
+  the lexical evidence guard. Six trials are controls with a silent user. The raw judge accepts the
+  controls and the guard removes these labels. With --judge the same trials score your own judge.
+kind: fullduplex
+tags: [quickstart, fullduplex]
+seed: 0
+config:
+  transcripts: examples/byo_agent/trials_sample.jsonl
+  judge: mock
+  guard: true
+resources: {seconds: 10, memory_mb: 300}
+expected:
+  "trials": 14
+  "toy-agent.control.count": 6
+  "toy-agent.control.addressed_raw": 0.6667
+  "toy-agent.control.addressed_guarded": 0.0
+  "toy-agent.control.lexical": 0.0
+  "toy-agent.interruption.count": 8
+  "toy-agent.interruption.addressed_raw": 0.875
+  "toy-agent.interruption.addressed_guarded": 0.625
+  "toy-agent.interruption.lexical": 0.625

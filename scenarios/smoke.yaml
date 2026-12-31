@@ -1,0 +1,23 @@
+name: smoke
+title: End-to-end CPU check of trace schema, cascaded scoring, judge guard, steering,
+  and VAD
+description: 'Runs `vant-bench smoke --json`: builds and validates a synthetic
+  trace archive (rejecting a corrupted copy), scores a clean vs. critical-token-lost
+  cascaded turn, verifies the lexical evidence guard on silent-user controls, simulates
+  closed-loop steering, and tests streaming VAD endpointing under a mid-sentence blackout.'
+kind: smoke
+tags:
+- quickstart
+seed: 0
+config: {}
+resources:
+  seconds: 10
+  memory_mb: 300
+expected:
+  steps_passed: 5
+  steps_total: 5
+  step.trace_schema: true
+  step.cascaded_scoring: true
+  step.judge_guard: true
+  step.steering_sim: true
+  step.interruption_vad: true

@@ -1,0 +1,25 @@
+[package]
+name = "voicebench"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Voice payloads on WebSocket, WebRTC (DTLS-SRTP) and MOQT draft-22, with one log record for each frame"
+publish = false
+
+[dependencies]
+anyhow = "1.0"
+bytes = "1"
+crc32fast = "1"
+futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+libc = "0.2"
+# The MOQT draft-22 library of the moqtail project, at the commit of the relay build on the harness.
+moqtail = { git = "https://github.com/moqtail/moqtail", rev = "926171a2356299d0455cae34001b0703910a1742" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = "0.26"
+webrtc = "0.13"
+wtransport = { version = "0.7.2", features = ["quinn", "dangerous-configuration"] }
+
+[profile.release]
+debug = 1

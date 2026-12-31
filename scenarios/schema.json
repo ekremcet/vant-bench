@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ekremcet/vant-bench/scenarios/schema.json",
+  "title": "vant-bench scenario",
+  "description": "One named executable benchmark scenario: a fixed config, a seed, and expected output checks. `vant-bench scenario run NAME` runs it from scratch and checks the output.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "title", "description", "kind", "seed", "config", "resources", "expected"],
+  "properties": {
+    "name": {
+      "description": "Scenario name (must match scenarios/<name>.yaml).",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "title": {"description": "One-line summary for `scenario list`.", "type": "string", "minLength": 5, "maxLength": 110},
+    "description": {"description": "What the scenario runs and measures.", "type": "string", "minLength": 20},
+    "kind": {
+      "description": "Benchmark command kind executed by this scenario.",
+      "enum": ["smoke", "trace", "cascaded", "fullduplex", "multiturn", "steering", "interruption", "codec"]
+    },
+    "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "uniqueItems": true},
+    "requires": {
+      "description": "Optional dependencies beyond the core Python install. Missing requirements skip with exit code 3.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"enum": ["libopus", "pystoi", "scipy", "soundfile", "trace-archive", "linux-netem"]}
+    },
+    "seed": {"description": "Deterministic random seed.", "type": "integer", "minimum": 0},
+    "config": {"description": "Kind-specific command arguments.", "type": "object"},
+    "resources": {
+      "description": "Upper resource limits on a laptop CPU.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["seconds", "memory_mb"],
+      "properties": {
+        "seconds": {"type": "number", "exclusiveMinimum": 0},
+        "memory_mb": {"type": "number", "exclusiveMinimum": 0},
+        "network": {"description": "true if the run needs Internet access.", "type": "boolean"}
+      }
+    },
+    "expected": {
+      "description": "Expected output key values (numeric tolerance 1e-6 by default or {value, tol}).",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          {"type": ["number", "string", "boolean"]},
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["value", "tol"],
+            "properties": {"value": {"type": "number"}, "tol": {"type": "number", "minimum": 0}}
+          }
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "smoke"}}},
+      "then": {"properties": {"config": {"additionalProperties": false}}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "trace"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["source"],
+        "properties": {
+          "source": {"enum": ["synthetic", "archive"]},
+          "max_runs": {"type": "integer", "minimum": 1}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "cascaded"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["loss"],
+        "properties": {
+          "loss": {"type": "array", "minItems": 1, "items": {"type": "number", "minimum": 0, "maximum": 0.95}},
+          "burst_ms": {"type": "number", "minimum": 20},
+          "clips": {"type": "integer", "minimum": 1, "maximum": 40},
+          "tool_adapter": {"type": "string", "pattern": "^[A-Za-z0-9_.]+:[A-Za-z0-9_]+$"}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "fullduplex"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["transcripts"],
+        "properties": {
+          "transcripts": {"type": "string"},
+          "judge": {"type": "string"},
+          "guard": {"type": "boolean"}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "multiturn"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["script", "loss"],
+        "properties": {
+          "script": {"type": "string"},
+          "loss": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 0.9}, "minItems": 1},
+          "burst_ms": {"type": "number", "exclusiveMinimum": 0},
+          "sessions": {"type": "integer", "minimum": 1}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "steering"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["trajectory", "policies"],
+        "properties": {
+          "trajectory": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+          "segments": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["regime", "seconds"],
+              "properties": {
+                "regime": {"enum": ["clean", "rand_loss", "burst_loss", "byte_cap", "shared_pfifo"]},
+                "seconds": {"type": "integer", "minimum": 1}
+              }
+            }
+          },
+          "policies": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "sessions": {"type": "integer", "minimum": 1, "maximum": 100},
+          "clips": {"type": "integer", "minimum": 1, "maximum": 100}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "interruption"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "properties": {
+          "vad_adapter": {"type": "string"},
+          "silence_ms": {"type": "integer", "minimum": 50},
+          "blackout_ms": {"type": "integer", "minimum": 0}
+        }
+      }}}
+    },
+    {
+      "if": {"properties": {"kind": {"const": "codec"}}},
+      "then": {"properties": {"config": {
+        "additionalProperties": false,
+        "required": ["modes", "regimes"],
+        "properties": {
+          "modes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "regimes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+          "duration": {"type": "number", "exclusiveMinimum": 0},
+          "perceptual": {"type": "boolean"}
+        }
+      }}}
+    }
+  ]
+}

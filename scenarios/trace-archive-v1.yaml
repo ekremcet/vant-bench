@@ -1,0 +1,29 @@
+name: trace-archive-v1
+title: Validate the unified public v1.0 trace archive and check its run, trace, and
+  frame counts
+description: 'Validates the unpacked unified archive vant-bench-traces-v1.0 (Stages
+  1/5, 6B, 7, and 8) against the trace schema. The archive is published at https://huggingface.co/datasets/VANT-Bench/vant-bench
+  and can be downloaded with `hf download VANT-Bench/vant-bench vant-bench-traces-v1.0.tar.gz
+  --repo-type dataset`. The expected values are the counts of the dataset card. Give
+  the directory with --traces or with the variable VANT_BENCH_TRACES.
+
+  '
+kind: trace
+tags:
+- dataset
+requires:
+- trace-archive
+seed: 0
+config:
+  source: archive
+resources:
+  seconds: 60
+  memory_mb: 800
+expected:
+  valid: true
+  runs: 1224
+  trace_files: 2612
+  frames: 12475632
+  arms_in_largest_run: 16
+  errors: 0
+  warnings: 0

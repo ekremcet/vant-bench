@@ -1,0 +1,55 @@
+name: cascaded-burst-synthetic
+title: Cascaded agent under 240 ms loss bursts, 16 user turns, mock recognizer and
+  mock tool-call model
+description: 'Scores the cascaded pipeline (recognizer, then tool-call model) on the
+  40 user turns of the benchmark at 0, 5, 10, and 30 percent frame loss in bursts
+  of 240 ms. The mock recognizer deletes each word whose frames are lost. The run
+  shows the main effect of the paper: a lost critical token keeps the tool name and
+  breaks the argument. With --tool-adapter the same conditions score your own model.
+
+  '
+kind: cascaded
+tags:
+- quickstart
+- cascaded
+seed: 0
+config:
+  loss:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.3
+  burst_ms: 240
+  clips: 16
+resources:
+  seconds: 10
+  memory_mb: 300
+expected:
+  loss_0pct.clips: 16
+  loss_0pct.lost_frames: 0.0
+  loss_0pct.wer: 0.0
+  loss_0pct.critical_tokens_hit: 32
+  loss_0pct.critical_tokens: 32
+  loss_0pct.exact_tool_calls: 16
+  loss_0pct.tool_names: 16
+  loss_5pct.clips: 16
+  loss_5pct.lost_frames: 0.0403
+  loss_5pct.wer: 0.0455
+  loss_5pct.critical_tokens_hit: 28
+  loss_5pct.critical_tokens: 32
+  loss_5pct.exact_tool_calls: 12
+  loss_5pct.tool_names: 16
+  loss_10pct.clips: 16
+  loss_10pct.lost_frames: 0.097
+  loss_10pct.wer: 0.0909
+  loss_10pct.critical_tokens_hit: 24
+  loss_10pct.critical_tokens: 32
+  loss_10pct.exact_tool_calls: 8
+  loss_10pct.tool_names: 16
+  loss_30pct.clips: 16
+  loss_30pct.lost_frames: 0.277
+  loss_30pct.wer: 0.2455
+  loss_30pct.critical_tokens_hit: 19
+  loss_30pct.critical_tokens: 32
+  loss_30pct.exact_tool_calls: 4
+  loss_30pct.tool_names: 16

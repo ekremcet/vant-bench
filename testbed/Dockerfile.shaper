@@ -1,0 +1,16 @@
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/testbed
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends iproute2 python3 ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /testbed
+COPY testbed/frame_bridge.py testbed/shaper_entrypoint.sh /testbed/
+COPY vant_bench /testbed/vant_bench
+RUN chmod +x /testbed/shaper_entrypoint.sh
+
+ENTRYPOINT ["/testbed/shaper_entrypoint.sh"]

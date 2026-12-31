@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ekremcet/vant-bench/schemas/result_bundle.schema.json",
+  "title": "vant-bench result bundle",
+  "description": "Strict schema for result_bundle.json emitted by vant-bench submit run and accepted by vant-bench submit verify and leaderboard build.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "submission_id",
+    "track",
+    "suite",
+    "verified_badge",
+    "benchmark_version",
+    "dataset_repo",
+    "dataset_sha256",
+    "regimes",
+    "bundle_sha256",
+    "recomputed_metrics_match",
+    "provenance"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0", "1.1"]
+    },
+    "submission_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$"
+    },
+    "track": {
+      "type": "string",
+      "enum": ["agent", "codec", "steering", "transport"]
+    },
+    "suite": {
+      "type": "string",
+      "enum": ["smoke", "core", "extended", "full"]
+    },
+    "verified_badge": {
+      "type": "string",
+      "enum": ["verified_open", "self_reported_api"]
+    },
+    "benchmark_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "dataset_repo": {
+      "type": "string",
+      "const": "VANT-Bench/vant-bench"
+    },
+    "dataset_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "stack_config": {
+      "$ref": "#/$defs/stack_config"
+    },
+    "regimes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9_]{1,62}$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/regime"
+      }
+    },
+    "bundle_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "recomputed_metrics_match": {
+      "type": "boolean",
+      "description": "True only when vant-bench recomputes every declared metric from raw predictions, validated traces, or committed source CSV provenance with zero mismatches."
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    }
+  },
+  "$defs": {
+    "stack_config": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "media": {"type": "object", "additionalProperties": true},
+        "sender": {"type": "object", "additionalProperties": true},
+        "receiver": {"type": "object", "additionalProperties": true},
+        "transport": {"type": "object", "additionalProperties": true},
+        "playout_sync": {"type": "object", "additionalProperties": true}
+      }
+    },
+    "regime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["clip_count", "trace_checks", "recomputed_metrics_match"],
+      "anyOf": [
+        {"required": ["wer_pct"]},
+        {"required": ["exact_tool_pct"]},
+        {"required": ["latency_p95_ms"]},
+        {"required": ["wire_kbps"]},
+        {"required": ["guarded_rate_pct"]},
+        {"required": ["delivery_pct"]}
+      ],
+      "properties": {
+        "wer_pct": {"type": "number", "minimum": 0, "maximum": 1000},
+        "exact_tool_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "latency_p95_ms": {"type": "number", "minimum": 0, "maximum": 600000},
+        "wire_kbps": {"type": "number", "minimum": 0, "maximum": 1000000},
+        "guarded_rate_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "delivery_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "clip_count": {"type": "integer", "minimum": 1},
+        "trace_checks": {"type": "integer", "minimum": 0},
+        "recomputed_metrics_match": {"type": "boolean"}
+      }
+    },
+    "source_table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256", "regime", "selector", "metrics"],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "regime": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_]{1,62}$"
+        },
+        "selector": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": ["string", "number", "boolean"]
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["column", "scale"],
+            "properties": {
+              "column": {"type": "string", "minLength": 1},
+              "scale": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["generator"],
+      "properties": {
+        "generator": {"type": "string", "minLength": 1},
+        "benchmark_version": {"type": "string", "minLength": 1},
+        "source_tables": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/source_table"}
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/artifact"}
+        },
+        "notes": {"type": "string", "maxLength": 4000}
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+message: "If you use vant-bench, its transport traces, or its scoring harness in your research, please cite it using these metadata."
+type: software
+title: "VANT-Bench: An Open-Source Benchmark and Trace Dataset for Voice AI over WebRTC, WebSocket, and Media over QUIC"
+version: "1.0.0"
+date-released: "2026-12-15"
+license: Apache-2.0
+repository-code: "https://github.com/ekremcet/vant-bench"
+url: "https://github.com/ekremcet/vant-bench"
+# Dataset published on Hugging Face: https://huggingface.co/datasets/VANT-Bench/vant-bench
+identifiers:
+  - type: url
+    value: "https://huggingface.co/datasets/VANT-Bench/vant-bench"
+    description: "Hugging Face trace dataset archive (vant-bench-traces-v1.0.tar.gz)"
+keywords:
+  - voice agents
+  - WebRTC
+  - Media over QUIC
+  - MOQT
+  - Opus
+  - DRED
+  - neural audio codec
+  - benchmark
+  - closed-loop steering
+authors:
+  - family-names: "Çetinkaya"
+    given-names: "Ekrem"
+    affiliation: "Yildiz Technical University"
+    email: "ekrem.cetinkaya@yildiz.edu.tr"
+    alias: "ekremcet"
+  - family-names: "Kara"
+    given-names: "Burak"
+    affiliation: "Ozyegin University"
+    email: "burak.kara@ozu.edu.tr"
+preferred-citation:
+  type: conference-paper
+  title: "VANT-Bench: An Open-Source Benchmark and Trace Dataset for Voice AI over WebRTC, WebSocket, and Media over QUIC"
+  authors:
+    - family-names: "Çetinkaya"
+      given-names: "Ekrem"
+      affiliation: "Yildiz Technical University"
+    - family-names: "Kara"
+      given-names: "Burak"
+      affiliation: "Ozyegin University"
+  year: 2027
+  collection-title: "Proceedings of the ACM Multimedia Systems Conference (MMSys '27), Open Source Software & Datasets Track"

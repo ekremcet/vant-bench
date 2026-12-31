@@ -1,0 +1,20 @@
+name: trace-synthetic
+title: Write a synthetic trace archive in the real format and validate it against the schema
+description: >
+  Writes a small trace archive from the seed (two uplink runs with four arms each, one downlink run)
+  and validates it. Use it to see the trace format before you write the trace of your own transport.
+  The archive stays in the output directory of the scenario, below traces/.
+kind: trace
+tags: [quickstart]
+seed: 0
+config:
+  source: synthetic
+resources: {seconds: 10, memory_mb: 300}
+expected:
+  "valid": true
+  "runs": 3
+  "trace_files": 8
+  "frames": 4800
+  "arms_in_largest_run": 4
+  "errors": 0
+  "warnings": 0

@@ -1,0 +1,52 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Build artifacts & third-party clones
+build/
+third_party/
+harness/voicebench/target/
+*.so
+*.dylib
+*.a
+*.o
+
+# Datasets, audio, model weights, caches (never commit)
+/data/
+models/
+weights/
+cache/
+*.wav
+*.flac
+*.mp3
+*.ogg
+*.opus
+*.pcm
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.npz
+*.npy
+*.zip
+*.tar.gz
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Local environments for optional model/LLM evaluation
+.venv-llm/
+.venv-mlx/
+
+# Package build products, documentation site, test caches, output of `vant-bench scenario run`
+*.egg-info/
+dist/
+site/
+/out/
+.ruff_cache/
+.mypy_cache/

@@ -1,0 +1,25 @@
+services:
+  eval:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.eval
+    image: vant-bench:eval
+    environment:
+      - STAGE0_OPUS_LIB=/opt/opus/lib/libopus.so
+      - PYTHONDONTWRITEBYTECODE=1
+    command: ["vant-bench", "smoke"]
+
+  harness:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.harness
+    image: vant-bench:harness
+    privileged: true
+    cap_add:
+      - NET_ADMIN
+      - SYS_ADMIN
+    environment:
+      - STAGE0_OPUS_LIB=/opt/opus/lib/libopus.so
+      - VOICEBENCH=/opt/voicebench/voicebench
+      - PYTHONDONTWRITEBYTECODE=1
+    command: ["voicebench", "version"]

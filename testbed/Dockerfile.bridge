@@ -1,0 +1,12 @@
+FROM python:3.12-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/testbed
+
+RUN pip install --no-cache-dir numpy==2.5.5
+
+WORKDIR /testbed
+COPY testbed/frame_bridge.py /testbed/frame_bridge.py
+COPY vant_bench /testbed/vant_bench
+
+ENTRYPOINT ["python", "/testbed/frame_bridge.py"]
